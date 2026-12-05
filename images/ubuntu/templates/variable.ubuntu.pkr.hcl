@@ -131,12 +131,16 @@ variable "vm_size" {
   type    = string
   default = "Standard_D4s_v4"
 }
-variable "winrm_username" {         // The username used to connect to the VM via WinRM
-    type    = string                // Also applies to the username used to create the VM
-    default = "packer"
+variable "winrm_username" { // The username used to connect to the VM via WinRM
+  type    = string          // Also applies to the username used to create the VM
+  default = "packer"
 }
 
 // Image related variables
+variable "apt_snapshot_timestamp" {
+  type    = string
+  default = ""
+}
 variable "helper_script_folder" {
   type    = string
   default = "/imagegeneration/helpers"
@@ -174,9 +178,14 @@ variable "install_user" {
 # RaaS: 烘进镜像的 actions-runner 版本。
 # 必须与 RaaS 编排器配置里的 runner.version 一致 —— 不一致的话开机时
 # cloud-init 会重新下载覆盖,烘进来省下的 25 秒就白费了。
+#
+# runner 不自更新(JIT 配置 DisableUpdate=True),GitHub 到期后它连得上、注册得上,
+# 却再也收不到作业(2026-11-05 2.336.0 到期,全线停约 9 小时)。改版本前先查
+# `gh api repos/<o>/<r>/actions/runners/deprecations/<ver>`,runtime_deprecates_at
+# 为 null 才算安全。
 variable "raas_runner_version" {
   type    = string
-  default = "2.337.0"
+  default = "2.338.2"
 }
 
 # RaaS BuildKit 后端。后端与 runner **共用这个镜像**:Glance 是 raw + Nova
@@ -188,8 +197,63 @@ variable "raas_buildkit_image" {
   default = "harbor.tue.jp/cache-dockerhub/moby/buildkit:v0.27.0"
 }
 
-# agent 由 openstack-raas 的 `make agent-image` 推到 Harbor。
+# agent 由 openstack-helm-images 的 CI 构建(ghcr.io/fivetime/openstackhelm/raas-bkagent),
+# 经 Harbor 的 cache-ghcr 代理拉取,按 digest 钉:
+#   harbor.tue.jp/cache-ghcr/fivetime/openstackhelm/raas-bkagent@sha256:<digest>
 # **没有默认值**:装错版本比装不上更难查 —— 机器一切正常,只是行为对不上代码。
 variable "raas_bkagent_image" {
   type = string
+}
+
+// Cloud provider selection
+variable "cloud_provider" {
+  type    = string
+  default = "azure"
+
+  validation {
+    condition     = contains(["azure", "aws"], var.cloud_provider)
+    error_message = "Cloud provider must be either 'azure' or 'aws'."
+  }
+}
+
+// AWS environment related variables
+variable "aws_region" {
+  type    = string
+  default = ""
+}
+variable "aws_instance_type" {
+  type    = string
+  default = "m6i.xlarge"
+}
+variable "aws_ssh_username" {
+  type    = string
+  default = "ubuntu"
+}
+variable "aws_ami_name" {
+  type    = string
+  default = ""
+}
+variable "aws_source_ami_owner" {
+  type    = string
+  default = "099720109477"
+}
+variable "aws_source_ami_name_filter" {
+  type    = string
+  default = ""
+}
+variable "aws_vpc_id" {
+  type    = string
+  default = ""
+}
+variable "aws_subnet_id" {
+  type    = string
+  default = ""
+}
+variable "aws_security_group_id" {
+  type    = string
+  default = ""
+}
+variable "aws_ami_tags" {
+  type    = map(string)
+  default = {}
 }

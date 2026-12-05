@@ -1,18 +1,20 @@
 | Announcements |
 |-|
-| [[macOS] Xcode 27 is now available as a public preview](https://github.com/actions/runner-images/issues/14404) |
-| [[macOS] Default Xcode on macOS 26 Tahoe will be set to Xcode 26.6 on 2026.07.21](https://github.com/actions/runner-images/issues/14344) |
-| [[macOS] The macOS 14 Sonoma based runner images will begin deprecation on July 6th and will be fully unsupported by November 2nd for GitHub Actions and Azure DevOps](https://github.com/actions/runner-images/issues/13518) |
+| [[macOS] Xcode 27 is now generally available](https://github.com/actions/runner-images/issues/15397) |
+| [[Ubuntu, macOS, Windows] Go 1.24 will be removed from the tool-cache and the default Go version will be updated to 1.26 starting November 18, 2026](https://github.com/actions/runner-images/issues/15253) |
+| [[macOS] Azure DevOps macOS 14 Intel runners extended through November 23, 2026](https://github.com/actions/runner-images/issues/15226) |
+| [[macOS] The default OpenSSL version will be updated from 3 to 4 on macOS 26 and Xcode 27](https://github.com/actions/runner-images/issues/14856) |
+| [[macOS] macOS 14 Sonoma retirement: GitHub Actions and ADO arm64 on November 2; ADO Intel on November 23](https://github.com/actions/runner-images/issues/13518) |
 ***
-# macOS 26
-- OS Version: macOS 26.5.2 (25F84)
-- Kernel Version: Darwin 25.5.0
-- Image Version: 20260901.0153.1
+# macOS 27
+- OS Version: macOS 27.0.1 (26A434)
+- Kernel Version: Darwin 27.0.0
+- Image Version: 20261123.0387.2
 
 ## Installed Software
 
 ### Language and Runtime
-- .NET Core SDK: 8.0.101, 8.0.204, 8.0.303, 8.0.424, 9.0.102, 9.0.203, 9.0.317, 10.0.103, 10.0.203, 10.0.302, 10.0.400
+- .NET Core SDK: 8.0.101, 8.0.204, 8.0.303, 8.0.428, 9.0.102, 9.0.203, 9.0.321, 10.0.103, 10.0.203, 10.0.302, 10.0.404, 11.0.100
 - Bash 3.2.57(1)-release
 - Clang/LLVM 21.0.0
 - Clang/LLVM (Homebrew) 20.1.8 - available on `$(brew --prefix llvm@20)/bin/clang`
@@ -22,78 +24,79 @@
 - GNU Fortran 13 (Homebrew GCC 13.4.0) - available by `gfortran-13` alias
 - GNU Fortran 14 (Homebrew GCC 14.4.0) - available by `gfortran-14` alias
 - GNU Fortran 15 (Homebrew GCC 15.3.0) - available by `gfortran-15` alias
-- Kotlin 2.4.10-release-377
-- Node.js 24.20.0
+- Kotlin 2.4.21
+- Node.js 24.22.3
 - Perl 5.44.0
-- Python3 3.14.7
-- Ruby 3.4.10
+- Python3 3.15.2
+- Ruby 3.4.13
 
 ### Package Management
-- Bundler 4.0.19
+- Bundler 4.1.0
 - Carthage 0.40.0
 - CocoaPods 1.17.0
-- Homebrew 6.0.20
-- NPM 11.19.0
-- Pip3 26.2.1 (python 3.14)
-- Pipx 1.17.1
-- RubyGems 4.0.19
-- Vcpkg 2026 (build from commit 30ef65cad9)
+- Homebrew 7.0.16
+- NPM 11.19.1
+- Pip3 26.2.2 (python 3.15)
+- Pipx 1.18.19
+- RubyGems 4.1.0
+- Vcpkg 2026 (build from commit 277978ad2e)
 - Yarn 1.22.22
 
 ### Project Management
-- Apache Ant 1.10.17
-- Apache Maven 3.9.16
-- Gradle 9.7.1
+- Apache Ant 1.10.18
+- Apache Maven 3.10.2
+- Gradle 9.9.2
 
 ### Utilities
 - 7-Zip 17.05
 - aria2 1.37.0
-- azcopy 10.32.7
-- bazel 9.2.0
-- bazelisk 1.29.0
+- azcopy 10.34.2
+- bazel 9.3.3
+- bazelisk 1.30.0
 - bsdtar 3.5.3 - available by 'tar' alias
 - Curl 8.7.1
-- Git 2.55.0
-- Git LFS 3.8.0
-- GitHub CLI 2.98.0
+- Git 2.56.1
+- Git LFS 3.8.1
+- GitHub CLI 2.105.0
 - GNU Tar 1.35 - available by 'gtar' alias
 - GNU Wget 1.25.0
-- gpg (GnuPG) 2.5.21
+- gpg (GnuPG) 2.5.24
 - jq 1.8.2
-- OpenSSL 3.6.4 25 Aug 2026 (Library: OpenSSL 3.6.4 25 Aug 2026)
-- Packer 1.16.0
-- pkgconf 3.0.6
+- OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)
+- OpenSSL (openssl@3) 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026) - available on `/opt/homebrew/opt/openssl@3/bin/openssl`
+- Packer 1.16.2
+- pkgconf 3.0.11
 - Unxip 3.3
-- yq 4.53.6
+- yq 4.54.3
 - zstd 1.5.7
 - Ninja 1.13.2
 
 ### Tools
-- AWS CLI 2.36.36
-- AWS SAM CLI 1.165.0
-- AWS Session Manager CLI 1.2.835.0
-- Azure CLI 2.89.1
-- Azure CLI (azure-devops) 1.0.7
-- Bicep CLI 0.46.1
-- Cmake 4.4.3
-- CodeQL Action Bundle 2.26.4
-- Fastlane 2.238.0
-- SwiftFormat 0.63.0
+- AWS CLI 2.42.1
+- AWS SAM CLI 1.174.0
+- AWS Session Manager CLI 1.2.896.0
+- Azure CLI 2.93.0
+- Azure CLI (azure-devops) 1.0.12
+- Bicep CLI 0.49.2
+- Cmake 4.5.1
+- CodeQL Action Bundle 2.27.5
+- Fastlane 2.242.0
+- SwiftFormat 0.64.7
 - Xcbeautify 3.2.1
-- Xcode Command Line Tools 26.6.0.0.1781586589
-- Xcodes 2.0.3
+- Xcode Command Line Tools 27.2.0.0.1792721180
+- Xcodes 2.2.0
 
 ### Browsers
-- Safari 26.5.2 (21624.2.5.11.8)
-- SafariDriver 26.5.2 (21624.2.5.11.8)
-- Google Chrome 152.0.7977.65
-- Google Chrome for Testing 152.0.7977.64
-- ChromeDriver 152.0.7977.64
-- Microsoft Edge 152.0.4191.53
-- Microsoft Edge WebDriver 152.0.4191.53
-- Mozilla Firefox 154.0.1
+- Safari 27.0.1 (22625.1.29.11.28)
+- SafariDriver 27.0.1 (22625.1.29.11.28)
+- Google Chrome 158.0.8127.37
+- Google Chrome for Testing 158.0.8127.36
+- ChromeDriver 158.0.8127.36
+- Microsoft Edge 158.0.4370.33
+- Microsoft Edge WebDriver 158.0.4370.33
+- Mozilla Firefox 160.0.1
 - geckodriver 0.37.1
-- Selenium server 4.48.0
+- Selenium server 4.53.0
 
 #### Environment variables
 | Name            | Value                                   |
@@ -103,48 +106,49 @@
 | GECKOWEBDRIVER  | /opt/homebrew/opt/geckodriver/bin       |
 
 ### Java
-| Version                 | Environment Variable |
-| ----------------------- | -------------------- |
-| 11.0.32+101             | JAVA_HOME_11_arm64   |
-| 17.0.20+101             | JAVA_HOME_17_arm64   |
-| 21.0.12+101.0 (default) | JAVA_HOME_21_arm64   |
-| 25.0.4+101.0            | JAVA_HOME_25_arm64   |
+| Version                       | Environment Variable |
+| ----------------------------- | -------------------- |
+| 11.0.33+100000001             | JAVA_HOME_11_arm64   |
+| 17.0.21+100000002             | JAVA_HOME_17_arm64   |
+| 21.0.13+100000002.0 (default) | JAVA_HOME_21_arm64   |
+| 25.0.5+100000002.0            | JAVA_HOME_25_arm64   |
 
 ### Cached Tools
 
 #### Ruby
 - 3.2.11
-- 3.3.12
-- 3.4.10
-- 4.0.6
+- 3.3.14
+- 3.4.13
+- 4.0.10
 
 #### Python
 - 3.11.9
 - 3.12.10
-- 3.13.15
-- 3.14.7
+- 3.13.17
+- 3.14.10
+- 3.15.2
 
 #### Node.js
-- 22.23.2
-- 24.20.0
+- 22.23.5
+- 24.22.3
 
 #### Go
-- 1.24.13
 - 1.25.14
-- 1.26.7
+- 1.26.11
+- 1.27.4
 
 ### Rust Tools
-- Cargo 1.98.0
-- Rust 1.98.0
-- Rustdoc 1.98.0
-- Rustup 1.29.0
+- Cargo 1.100.0
+- Rust 1.100.0
+- Rustdoc 1.100.0
+- Rustup 1.29.3
 
 #### Packages
-- Clippy 0.1.98
-- Rustfmt 1.9.0-stable
+- Clippy 0.1.100
+- Rustfmt 1.11.0-stable
 
 ### PowerShell Tools
-- PowerShell 7.6.4
+- PowerShell 7.6.10
 
 #### PowerShell Modules
 - Az: 15.6.1
@@ -152,40 +156,61 @@
 - PSScriptAnalyzer: 1.25.0
 
 ### Xcode
-| Version               | Build    | Path                              | Symlinks                                                                                  |
-| --------------------- | -------- | --------------------------------- | ----------------------------------------------------------------------------------------- |
-| 27.0 (beta) (default) | 27A5252f | /Applications/Xcode_27_beta_6.app | /Applications/Xcode_27.0.0.app<br>/Applications/Xcode_27.0.app<br>/Applications/Xcode.app |
+| Version        | Build   | Path                         | Symlinks                                                       |
+| -------------- | ------- | ---------------------------- | -------------------------------------------------------------- |
+| 27.2           | 27B52   | /Applications/Xcode_27.2.app | /Applications/Xcode_27.2.0.app                                 |
+| 27.1 (default) | 27A9275 | /Applications/Xcode_27.1.app | /Applications/Xcode_27.1.0.app<br>/Applications/Xcode.app      |
+| 27.0           | 27A266a | /Applications/Xcode_27.app   | /Applications/Xcode_27.0.0.app<br>/Applications/Xcode_27.0.app |
 
 #### Installed SDKs
 | SDK                       | SDK Name             | Xcode Version |
 | ------------------------- | -------------------- | ------------- |
-| macOS 27.0                | macosx27.0           | 27.0          |
+| macOS 27.0                | macosx27.0           | 27.0, 27.1    |
+| macOS 27.2                | macosx27.2           | 27.2          |
 | iOS 27.0                  | iphoneos27.0         | 27.0          |
+| iOS 27.1                  | iphoneos27.1         | 27.1          |
+| iOS 27.2                  | iphoneos27.2         | 27.2          |
 | Simulator - iOS 27.0      | iphonesimulator27.0  | 27.0          |
-| tvOS 27.0                 | appletvos27.0        | 27.0          |
-| Simulator - tvOS 27.0     | appletvsimulator27.0 | 27.0          |
-| watchOS 27.0              | watchos27.0          | 27.0          |
-| Simulator - watchOS 27.0  | watchsimulator27.0   | 27.0          |
-| visionOS 27.0             | xros27.0             | 27.0          |
-| Simulator - visionOS 27.0 | xrsimulator27.0      | 27.0          |
-| DriverKit 27.0            | driverkit27.0        | 27.0          |
+| Simulator - iOS 27.1      | iphonesimulator27.1  | 27.1          |
+| Simulator - iOS 27.2      | iphonesimulator27.2  | 27.2          |
+| tvOS 27.0                 | appletvos27.0        | 27.0, 27.1    |
+| tvOS 27.2                 | appletvos27.2        | 27.2          |
+| Simulator - tvOS 27.0     | appletvsimulator27.0 | 27.0, 27.1    |
+| Simulator - tvOS 27.2     | appletvsimulator27.2 | 27.2          |
+| watchOS 27.0              | watchos27.0          | 27.0, 27.1    |
+| watchOS 27.2              | watchos27.2          | 27.2          |
+| Simulator - watchOS 27.0  | watchsimulator27.0   | 27.0, 27.1    |
+| Simulator - watchOS 27.2  | watchsimulator27.2   | 27.2          |
+| visionOS 27.0             | xros27.0             | 27.0, 27.1    |
+| visionOS 27.2             | xros27.2             | 27.2          |
+| Simulator - visionOS 27.0 | xrsimulator27.0      | 27.0, 27.1    |
+| Simulator - visionOS 27.2 | xrsimulator27.2      | 27.2          |
+| DriverKit 27.0            | driverkit27.0        | 27.0, 27.1    |
+| DriverKit 27.2            | driverkit27.2        | 27.2          |
 
 #### Installed Simulators
 | Name          | OS   | Simulators                                                                                                                                                                                                           |
 | ------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| iOS 27.0      | 27.0 | iPhone 17<br>iPhone 17 Pro<br>iPhone 17 Pro Max<br>iPhone 17e<br>iPhone Air<br>iPad (A16)<br>iPad Air 11-inch (M4)<br>iPad Air 13-inch (M4)<br>iPad mini (A17 Pro)<br>iPad Pro 11-inch (M5)<br>iPad Pro 13-inch (M5) |
+| iOS 27.0      | 27.0 | iPhone 17<br>iPhone 17e<br>iPhone 18 Pro<br>iPhone 18 Pro Max<br>iPhone Air<br>iPad (A16)<br>iPad Air 11-inch (M4)<br>iPad Air 13-inch (M4)<br>iPad mini (A17 Pro)<br>iPad Pro 11-inch (M5)<br>iPad Pro 13-inch (M5) |
+| iOS 27.1      | 27.1 | iPhone Duo                                                                                                                                                                                                           |
+| iOS 27.2      | 27.2 | iPhone 17<br>iPhone 17e<br>iPhone 18 Pro<br>iPhone 18 Pro Max<br>iPhone Air<br>iPad (A16)<br>iPad Air 11-inch (M4)<br>iPad Air 13-inch (M4)<br>iPad mini (A20 Pro)<br>iPad Pro 11-inch (M5)<br>iPad Pro 13-inch (M5) |
+| iOS 27.2      | 27.2 | iPhone Duo                                                                                                                                                                                                           |
 | tvOS 27.0     | 27.0 | Apple TV 4K (3rd generation)<br>Apple TV 4K (3rd generation) (at 1080p)                                                                                                                                              |
-| watchOS 27.0  | 27.0 | Apple Watch SE 3 (40mm)<br>Apple Watch SE 3 (44mm)<br>Apple Watch Series 11 (42mm)<br>Apple Watch Series 11 (46mm)<br>Apple Watch Ultra 3 (49mm)                                                                     |
+| tvOS 27.2     | 27.2 | Apple TV 4K (4th generation)<br>Apple TV 4K (4th generation) (at 1080p)                                                                                                                                              |
+| watchOS 27.0  | 27.0 | Apple Watch SE 3 (40mm)<br>Apple Watch SE 3 (44mm)<br>Apple Watch Series 12 (42mm)<br>Apple Watch Series 12 (46mm)<br>Apple Watch Ultra 4 (49mm)                                                                     |
+| watchOS 27.2  | 27.2 | Apple Watch SE 3 (40mm)<br>Apple Watch SE 3 (44mm)<br>Apple Watch Series 12 (42mm)<br>Apple Watch Series 12 (46mm)<br>Apple Watch Ultra 4 (49mm)                                                                     |
 | visionOS 27.0 | 27.0 | Apple Vision Pro                                                                                                                                                                                                     |
+| visionOS 27.2 | 27.2 | Apple Vision Pro                                                                                                                                                                                                     |
 
 ### Android
 | Package Name               | Version                                                                                                                                                                                                                                                                                                                                            |
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Android Command Line Tools | 16.0                                                                                                                                                                                                                                                                                                                                               |
-| Android Emulator           | 37.1.11                                                                                                                                                                                                                                                                                                                                            |
+| Android Emulator           | 37.3.10                                                                                                                                                                                                                                                                                                                                            |
 | Android SDK Build-tools    | 37.0.0<br>36.0.0 36.1.0<br>35.0.0 35.0.1                                                                                                                                                                                                                                                                                                           |
-| Android SDK Platforms      | android-37.2-beta3 (rev 3)<br>android-37.2-beta2 (rev 2)<br>android-37.2-beta1 (rev 1)<br>android-37.2 (rev 1)<br>android-37.1 (rev 1)<br>android-37.0 (rev 2)<br>android-36.1 (rev 1)<br>android-36-ext19 (rev 1)<br>android-36-ext18 (rev 1)<br>android-36 (rev 2)<br>android-35-ext15 (rev 1)<br>android-35-ext14 (rev 1)<br>android-35 (rev 2) |
-| Android SDK Platform-Tools | 37.0.1                                                                                                                                                                                                                                                                                                                                             |
+| Android SDK Platforms      | android-37.2-beta3 (rev 3)<br>android-37.2-beta2 (rev 2)<br>android-37.2-beta1 (rev 1)<br>android-37.2 (rev 2)<br>android-37.1 (rev 1)<br>android-37.0 (rev 2)<br>android-36.1 (rev 1)<br>android-36-ext19 (rev 1)<br>android-36-ext18 (rev 1)<br>android-36 (rev 2)<br>android-35-ext15 (rev 1)<br>android-35-ext14 (rev 1)<br>android-35 (rev 2) |
+| Android SDK Platform-Tools | 37.0.3                                                                                                                                                                                                                                                                                                                                             |
+| Android SDK Tools          | 26.1.1                                                                                                                                                                                                                                                                                                                                             |
 | Android Support Repository | 47.0.0                                                                                                                                                                                                                                                                                                                                             |
 | CMake                      | 3.31.5<br>4.1.2                                                                                                                                                                                                                                                                                                                                    |
 | Google Play services       | 49                                                                                                                                                                                                                                                                                                                                                 |

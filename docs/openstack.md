@@ -15,17 +15,20 @@ are selected with `packer build -only=...`.
 | `images/ubuntu/templates/variable.openstack.pkr.hcl` | `os_*` variables (flavor, network, floating IP, …) |
 | `images/ubuntu/templates/locals.openstack.pkr.hcl` | Maps `image_os` → base Glance image name |
 
-Two upstream files carry a minimal patch:
+Upstream files carrying a patch:
 
 - `images/ubuntu/templates/build.ubuntu-{24,26}_04.pkr.hcl`
-  — added `source.openstack.image` to `sources`, gated the Azure `waagent`
-  deprovision step with `only = ["azure-arm.image"]`, and added an
-  OpenStack deprovision step (`cloud-init clean`, drop SSH host keys and
-  machine-id).
+  — added `source.openstack.image` and `source.qemu.image` to the non-AWS
+  branch of `sources` (upstream picks the list with `var.cloud_provider`;
+  ours are selected with `-only`, `cloud_provider` stays at its default),
+  kept them out of the `waagent` deprovision step with
+  `except = ["openstack.image", "qemu.image"]`, and added the RaaS steps and
+  our own cleanup step, all gated with `only = ["openstack.image", "qemu.image"]`.
 - `images/ubuntu/scripts/build/configure-environment.sh`
-  — the `/etc/waagent.conf` edits are now wrapped in a file-exists check.
-  The script runs with `bash -e`, so on a non-Azure image the unguarded
-  `sed -i` aborted the build.
+  — no longer patched: upstream added the same `/etc/waagent.conf`
+  file-exists check (taken as-is in the 2026-12-05 merge).
+- `images/ubuntu/templates/variable.ubuntu.pkr.hcl`
+  — the `raas_*` variables are appended after upstream's own.
 
 Everything else is upstream, unmodified. Keeping the diff to new files plus
 three small hunks is deliberate: `gh repo sync` / `git merge upstream/main`
@@ -87,8 +90,16 @@ packer build \
   -var 'os_network=<neutron-network-uuid>' \
   -var 'os_floating_ip_network=<external-network>' \
   -var 'os_volume_size=0' \
+  -var 'raas_bkagent_image=harbor.tue.jp/cache-ghcr/fivetime/openstackhelm/raas-bkagent@sha256:<digest>' \
   .
 ```
+
+`raas_bkagent_image` has no default on purpose. The agent image is built by
+openstack-helm-images CI (`gh workflow run build-all-images.yml -R
+fivetime/openstack-helm-images --ref master -f services=raas-bkagent`) and is
+pulled through Harbor's `cache-ghcr` proxy; pin it by digest. `raas_runner_version`
+defaults to the runner baked into the image — check it has no
+`runtime_deprecates_at` before building (see the variable's comment).
 
 > **`os_volume_size=0` 不是笔误。** 大于 0 时 packer 从 Cinder 卷启动,出镜像走
 > `volume upload-to-image`,而那条路用 chunked 编码上传 —— Glance 跑在 uWSGI 下
