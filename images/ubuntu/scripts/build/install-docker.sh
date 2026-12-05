@@ -103,8 +103,14 @@ if ! is_ubuntu22; then
 fi
 
 # Download amazon-ecr-credential-helper
-aws_latest_release_url="https://api.github.com/repos/awslabs/amazon-ecr-credential-helper/releases/latest"
-aws_helper_url=$(curl -fsSL "${aws_latest_release_url}" | jq -r '.body' | awk -F'[()]' '/linux-'"${docker_arch}"'/ {print $2}')
+# get_github_api_json retries 403/429/5xx; a bare curl failed the whole build
+# on one rate-limited answer (shared egress IP, anonymous API limit).
+aws_release_json=$(get_github_api_json "repos/awslabs/amazon-ecr-credential-helper/releases/latest")
+aws_helper_url=$(echo "$aws_release_json" | jq -r '.body' | awk -F'[()]' '/linux-'"${docker_arch}"'/ {print $2}')
+if [[ -z "$aws_helper_url" ]]; then
+    echo "Could not find the amazon-ecr-credential-helper download URL for linux-${docker_arch}" >&2
+    exit 1
+fi
 aws_helper_binary_path=$(download_with_retry "$aws_helper_url")
 
 # Supply chain security - amazon-ecr-credential-helper
