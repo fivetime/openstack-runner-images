@@ -228,3 +228,41 @@ openstack image create --disk-format qcow2 --container-format bare \
 `ubuntu` 用户的 authorized_keys 登进构建 VM 的,那份文件否则会原样带进镜像 —— 2026-09-08 的 RaaS
 Jenkins spike 就是靠它登进一台池镜像 VM 的。上游 Azure 线由 `waagent -deprovision+user` 兜住,
 qemu/openstack 线得自己做。RaaS 的池 cloud-init 开机还会再删一次,作为第二道保险。
+
+## 在 Nova 上构建(openstack source)与 2026-12-05 那次上游合并
+
+2026-12-05 第一次用 `openstack` source 完整打出镜像(此前都在构建机上用 qemu,那台机器现在不通)。
+参数:`os_flavor=ci-build-8`、`os_network`=tenant1、`os_floating_ip_network=public`、
+`os_security_groups=["raas-imgbuild-ssh"]`(临时组,只放行打镜像那台机器的 22 端口,用完删)、`os_volume_size=0`。
+24.04 / 26.04 可以并行,各约一小时。踩到的事:
+
+**1. 快照继承底图的 `hw_*` 属性。** Glance 里 26.04 底图带着 `hw_disk_bus=scsi`、`hw_scsi_model=virtio-scsi`、
+`hw_firmware_type=uefi`,构建出的镜像原样继承。机器起得来、runner 也跑得通,但 BuildKit/podman 线的 agent
+只在 `/dev/disk/by-id/virtio-<卷前缀>*` 下找缓存卷,virtio-scsi 下卷叫 `scsi-0QEMU_...`,永远找不到。
+`finalize-openstack-image.sh` 现在强制 `hw_disk_bus=virtio`、去掉 scsi 型号和 uefi,并读回核对。
+镜像在 UEFI 下构建、改成 BIOS 启动,实测能起(Ubuntu 云镜像两种都带)。
+
+**2. 匿名 GitHub API 限额是整个云共用的。** 构建 VM 经共享出口 IP 访问 GitHub,匿名每小时 60 次,两个构建
+加上别的机器很快用完。上游有四个脚本直接 `curl -f` 调 API、遇到 403 就让整个构建失败;改成走
+`get_github_api_json`,而它在 403/429 时按 `Retry-After` / `X-RateLimit-Reset` 等到限额恢复(最多一小时)。
+所以构建日志里出现 `Waiting 1800 seconds` 是正常的,不是卡死。
+
+**3. 合并时别用 `git checkout --theirs` 解冲突。** 它取的是对方的**整个文件**,我们同一文件里不冲突的改动
+也一起丢了(那次丢的是 readahead 规则里的 `vd*`,26.04 的测试轮因此失败)。合并后逐行核对:
+
+```bash
+pre=<合并提交>^1; mb=$(git merge-base $pre upstream/main)
+for p in $(git diff --name-only --diff-filter=M $mb $pre); do
+  git diff $mb $pre -- $p | grep '^+' | grep -v '^+++' | sed 's/^+//' | grep -v '^\s*$' |
+    while IFS= read -r l; do grep -qF -- "$l" $p || echo "$p MISSING: $l"; done
+done
+```
+
+列出来的每一行要么是有意替换,要么就是丢了。
+
+**4. 上游脚本跟着第三方发布漂移。** 那次 Kotlin 2.5.0 多出一个 graalvm 的 zip,资产过滤匹配到两个,26.04
+构建停在 `install-kotlin.sh`(上游 PR actions/runner-images#15451 修,当时未合并,我们先搬了过滤那一行)。
+上游合并以后,先在 `install-*.sh` 里留意有没有与我们重复的修复。
+
+**5. agent 版本**:`raas_bkagent_image` 用 openstack-raas CI 推到 `harbor.tue.jp/fivetime/raas-bkagent` 的最新 tag。
+镜像打好后在 Glance 上记 `raas_agent=<tag>`,并用探测机核对 `raas-bkagent -version`。

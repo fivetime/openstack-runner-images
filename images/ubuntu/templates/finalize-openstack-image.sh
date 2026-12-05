@@ -22,14 +22,29 @@ RAAS_OS=$2
 openstack image set \
     --property raas_os="${RAAS_OS}" \
     --property hypervisor_type=qemu \
+    --property hw_disk_bus=virtio \
     "${IMAGE}"
+
+# 磁盘总线必须是 virtio-blk,固件用 BIOS(2026-12-05)。
+#
+# 从 Nova 构建(openstack source)出的镜像是快照,会继承底图的 hw_* 属性。Glance 里
+# 26.04 的底图带着 hw_disk_bus=scsi、hw_scsi_model=virtio-scsi、hw_firmware_type=uefi,
+# 照搬过来的话机器能起、runner 也能跑,但 BuildKit/podman 线的 agent 只在
+# /dev/disk/by-id/virtio-<卷前缀>* 下找 Cinder 缓存卷 —— virtio-scsi 下卷叫
+# scsi-0QEMU_...,agent 永远找不到卷,每个租户的构建都失败。一律对齐现行镜像。
+for prop in hw_scsi_model hw_firmware_type; do
+    if openstack image show "${IMAGE}" -f json \
+        | python3 -c 'import sys,json;sys.exit(0 if sys.argv[1] in json.load(sys.stdin)["properties"] else 1)' "${prop}"; then
+        openstack image unset --property "${prop}" "${IMAGE}"
+    fi
+done
 
 # 核实,而不是相信 set 的退出码:属性名打错时它照样成功,
 # 只是打上了一个没人读的属性。
 got=$(openstack image show "${IMAGE}" -f json \
-      | python3 -c 'import sys,json;print(json.load(sys.stdin)["properties"].get("raas_os",""))')
-if [ "${got}" != "${RAAS_OS}" ]; then
-    echo "raas_os 没有落上:读回来是 '${got}',期望 '${RAAS_OS}'" >&2
+      | python3 -c 'import sys,json;p=json.load(sys.stdin)["properties"];print(p.get("raas_os",""),p.get("hw_disk_bus",""),p.get("hw_scsi_model","-"),p.get("hw_firmware_type","-"))')
+if [ "${got}" != "${RAAS_OS} virtio - -" ]; then
+    echo "属性没有落对:读回来是 '${got}',期望 '${RAAS_OS} virtio - -'(raas_os hw_disk_bus hw_scsi_model hw_firmware_type)" >&2
     exit 1
 fi
-echo "ok: ${IMAGE} raas_os=${RAAS_OS} hypervisor_type=qemu"
+echo "ok: ${IMAGE} raas_os=${RAAS_OS} hypervisor_type=qemu hw_disk_bus=virtio (no scsi model, BIOS)"
