@@ -15,6 +15,11 @@ source "openstack" "image" {
   floating_ip_network = var.os_floating_ip_network
   security_groups     = var.os_security_groups
 
+  # Deliver user-data (the SSH key packer logs in with) on a config drive, so the
+  # build does not depend on the metadata service being reachable from os_network.
+  # Without it cloud-init can fall back to DataSourceNone and no key is injected.
+  config_drive = true
+
   image_name       = local.openstack_image_name
   image_visibility = var.os_image_visibility
 
