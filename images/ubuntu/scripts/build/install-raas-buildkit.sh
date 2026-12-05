@@ -13,13 +13,13 @@
 #
 # 两个二进制都当**普通容器镜像**从我们自己的 Harbor 取:buildkitd 走
 # cache-dockerhub 代理缓存(上游自己的发布渠道,经我们的仓库),agent 由
-# openstack-helm-images 的 CI 推到 ghcr,经 cache-ghcr 代理缓存取。一套机制,
-# 不为其中任何一个另造发布流水线,构建 VM 也只连 Harbor —— BuildKit 那条产品线
-# 跟 GitHub 没有关系,租户只是把 buildx 指向我们。
+# openstack-raas 的 CI(agent-image.yml)推到 harbor.tue.jp/fivetime。一套机制,
+# 不为其中任何一个另造发布流水线,也不依赖 github.com —— BuildKit 那条产品线跟
+# GitHub 没有关系,租户只是把 buildx 指向我们。
 set -euo pipefail
 
 BUILDKIT_IMAGE=${BUILDKIT_IMAGE:-harbor.tue.jp/cache-dockerhub/moby/buildkit:v0.27.0}
-AGENT_IMAGE=${AGENT_IMAGE:?需要设 AGENT_IMAGE,例如 harbor.tue.jp/cache-ghcr/fivetime/openstackhelm/raas-bkagent@sha256:<digest>}
+AGENT_IMAGE=${AGENT_IMAGE:?需要设 AGENT_IMAGE,例如 harbor.tue.jp/fivetime/raas-bkagent:<版本>}
 DIST=$(mktemp -d)
 trap 'rm -rf "$DIST"' EXIT
 

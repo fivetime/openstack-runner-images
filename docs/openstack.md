@@ -90,14 +90,14 @@ packer build \
   -var 'os_network=<neutron-network-uuid>' \
   -var 'os_floating_ip_network=<external-network>' \
   -var 'os_volume_size=0' \
-  -var 'raas_bkagent_image=harbor.tue.jp/cache-ghcr/fivetime/openstackhelm/raas-bkagent@sha256:<digest>' \
+  -var 'raas_bkagent_image=harbor.tue.jp/fivetime/raas-bkagent:<version>' \
   .
 ```
 
-`raas_bkagent_image` has no default on purpose. The agent image is built by
-openstack-helm-images CI (`gh workflow run build-all-images.yml -R
-fivetime/openstack-helm-images --ref master -f services=raas-bkagent`) and is
-pulled through Harbor's `cache-ghcr` proxy; pin it by digest. `raas_runner_version`
+`raas_bkagent_image` has no default on purpose. openstack-raas CI
+(`.github/workflows/agent-image.yml`) pushes the agent to
+`harbor.tue.jp/fivetime/raas-bkagent` whenever the agent source changes on
+`main`, tagged with `git describe`; use the newest tag. `raas_runner_version`
 defaults to the runner baked into the image — check it has no
 `runtime_deprecates_at` before building (see the variable's comment).
 

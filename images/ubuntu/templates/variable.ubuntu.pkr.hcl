@@ -197,9 +197,9 @@ variable "raas_buildkit_image" {
   default = "harbor.tue.jp/cache-dockerhub/moby/buildkit:v0.27.0"
 }
 
-# agent 由 openstack-helm-images 的 CI 构建(ghcr.io/fivetime/openstackhelm/raas-bkagent),
-# 经 Harbor 的 cache-ghcr 代理拉取,按 digest 钉:
-#   harbor.tue.jp/cache-ghcr/fivetime/openstackhelm/raas-bkagent@sha256:<digest>
+# agent 由 openstack-raas 的 CI(.github/workflows/agent-image.yml)推到 Harbor:
+#   harbor.tue.jp/fivetime/raas-bkagent:<git describe>
+# 取 main 上最近一次 agent 改动推出的那个 tag。
 # **没有默认值**:装错版本比装不上更难查 —— 机器一切正常,只是行为对不上代码。
 variable "raas_bkagent_image" {
   type = string
