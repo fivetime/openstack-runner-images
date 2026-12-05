@@ -60,19 +60,40 @@ get_github_api_json() {
     local response_path
     local http_code
 
+    local headers_path
+    local wait_seconds
+
     response_path=$(mktemp)
+    headers_path=$(mktemp)
     interval=15
 
     for ((retries=5; retries>0; retries--)); do
-        if http_code=$(curl -sSL -o "$response_path" -w '%{http_code}' "$url"); then
+        wait_seconds=$interval
+        if http_code=$(curl -sSL -D "$headers_path" -o "$response_path" -w '%{http_code}' "$url"); then
             if [ "$http_code" -eq 200 ]; then
                 cat "$response_path"
-                rm -f "$response_path"
+                rm -f "$response_path" "$headers_path"
                 return 0
+            fi
+            # Anonymous requests get 60 an hour per IP, and build VMs behind a shared
+            # egress IP use them up together. A 15-second retry cannot outlast that
+            # window, so when GitHub says when the limit resets (or how long to back
+            # off), wait for it, capped at an hour.
+            if [[ "$http_code" =~ ^(403|429)$ ]]; then
+                local retry_after reset_at
+                retry_after=$(awk -F': *' 'tolower($1)=="retry-after" {print $2+0}' "$headers_path" | tail -n1)
+                reset_at=$(awk -F': *' 'tolower($1)=="x-ratelimit-reset" {print $2+0}' "$headers_path" | tail -n1)
+                if [[ -n "$retry_after" && "$retry_after" -gt 0 ]]; then
+                    wait_seconds=$retry_after
+                elif grep -qi '^x-ratelimit-remaining: *0' "$headers_path" && [[ -n "$reset_at" ]]; then
+                    wait_seconds=$(( reset_at - $(date +%s) + 5 ))
+                fi
+                (( wait_seconds < interval )) && wait_seconds=$interval
+                (( wait_seconds > 3600 )) && wait_seconds=3600
             fi
             echo "Request to ${url} returned HTTP status code ${http_code}: $(head -c 500 "$response_path")" >&2
             if [[ ! "$http_code" =~ ^(403|429|5[0-9][0-9])$ ]]; then
-                rm -f "$response_path"
+                rm -f "$response_path" "$headers_path"
                 return 1
             fi
         else
@@ -81,12 +102,12 @@ get_github_api_json() {
 
         if [ "$retries" -le 1 ]; then
             echo "Request to ${url} failed after all attempts" >&2
-            rm -f "$response_path"
+            rm -f "$response_path" "$headers_path"
             return 1
         fi
 
-        echo "Waiting $interval seconds before retrying (retries left: $retries)..." >&2
-        sleep $interval
+        echo "Waiting $wait_seconds seconds before retrying (retries left: $retries)..." >&2
+        sleep $wait_seconds
     done
 }
 
