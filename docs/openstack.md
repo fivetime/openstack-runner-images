@@ -266,7 +266,8 @@ done
 
 **5. 打属性要等 Glance 算完哈希。** Nova 快照往 Glance 加 location 后,Glance 在后台算 `os_hash_value`
 (`location_import.py` 的 `_CalculateHash`):开始时读出镜像对象,100 GiB 算十几分钟,算完拿**开始时那份对象**
-整体 save,中间打的属性全被覆盖(上游 master 仍是这样)。那次两张镜像的 `raas_*` 都被删,26.04 的 `hw_*`
+整体 save,中间打的属性全被覆盖。本环境 2026-12-06 起 Glance 用 fork `fivetime/openstack-glance` 2026.2-fivetime
+`d5f2bb64`(算完重新读镜像、只写哈希字段)修掉了,上游修复在提交中;别的 Glance 仍可能有这个问题,所以等待保留。那次两张镜像的 `raas_*` 都被删,26.04 的 `hw_*`
 回到底图的 virtio-scsi/uefi,切过去后池机器没网络、到不了 ready,只好回滚。覆盖发生在打完属性、探测通过**之后**,
 所以探测也拦不住。`finalize-openstack-image.sh` 现在先等 `os_hash_value` 出现再打。排查时 Glance API 日志里
 找不到这次写入(它是 glance-api 进程内的后台任务),要看 `glance.image_properties` 的 `deleted_at`,
