@@ -26,13 +26,14 @@ printf "https://security.ubuntu.com/ubuntu/\tpriority:3\n" | tee -a /etc/apt/apt
 
 # Also match the base image defaults, in case cloud-init has not switched the sources to the Azure mirror.
 # cloud-init's fallback mirrors have no trailing slash, so it is optional.
+# On OpenStack cloud-init writes <availability zone>.clouds.archive.ubuntu.com, e.g. nova.clouds.
 if ! is_ubuntu22; then
-    sed -i -E 's#http://(azure\.archive|archive|security|us-east-2\.ec2\.archive)\.ubuntu\.com/ubuntu/?([[:space:]]|$)#mirror+file:/etc/apt/apt-mirrors.txt\2#' /etc/apt/sources.list.d/ubuntu.sources
+    sed -i -E 's#http://(azure\.archive|archive|security|us-east-2\.ec2\.archive|[a-z0-9.-]+\.clouds\.archive)\.ubuntu\.com/ubuntu/?([[:space:]]|$)#mirror+file:/etc/apt/apt-mirrors.txt\2#' /etc/apt/sources.list.d/ubuntu.sources
 
     # Apt changes to survive Cloud Init
     cp -f /etc/apt/sources.list.d/ubuntu.sources /etc/cloud/templates/sources.list.ubuntu.deb822.tmpl
 else
-    sed -i -E 's#http://(azure\.archive|archive|security)\.ubuntu\.com/ubuntu/?([[:space:]]|$)#mirror+file:/etc/apt/apt-mirrors.txt\2#' /etc/apt/sources.list
+    sed -i -E 's#http://(azure\.archive|archive|security|[a-z0-9.-]+\.clouds\.archive)\.ubuntu\.com/ubuntu/?([[:space:]]|$)#mirror+file:/etc/apt/apt-mirrors.txt\2#' /etc/apt/sources.list
 
     # Apt changes to survive Cloud Init
     cp -f /etc/apt/sources.list /etc/cloud/templates/sources.list.ubuntu.tmpl

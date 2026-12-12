@@ -35,6 +35,7 @@ Describe "Apt acquire configuration" {
 
     $settingsTestCases = @(
         @{ setting = "Acquire::Retries"; expectedValue = if ($usesPortsArchive) { "3" } else { "1" } }
+        @{ setting = "Acquire::Retries::Delay"; expectedValue = if ($usesPortsArchive) { "true" } else { "false" } }
         @{ setting = "Acquire::http::Timeout"; expectedValue = $expectedTimeout }
         @{ setting = "Acquire::https::Timeout"; expectedValue = $expectedTimeout }
         @{ setting = "Acquire::IndexTargets::deb::DEP-11::DefaultEnabled"; expectedValue = "false" }
@@ -51,6 +52,14 @@ Describe "Apt acquire configuration" {
     It "Apt sources resolve through the mirror list" -Skip:$usesPortsArchive {
         $sourcesFile = if (Test-IsUbuntu22) { "/etc/apt/sources.list" } else { "/etc/apt/sources.list.d/ubuntu.sources" }
         Get-Content $sourcesFile -Raw | Should -Match ([regex]::Escape("mirror+file:/etc/apt/apt-mirrors.txt"))
+    }
+
+    # Every Ubuntu suite has to use the list, not only the security one: a suite with its own URI has no
+    # failover. On OpenStack cloud-init writes <availability zone>.clouds.archive.ubuntu.com.
+    It "No Ubuntu suite bypasses the mirror list" -Skip:$usesPortsArchive {
+        $sourcesFile = if (Test-IsUbuntu22) { "/etc/apt/sources.list" } else { "/etc/apt/sources.list.d/ubuntu.sources" }
+        $active = Get-Content $sourcesFile | Where-Object { $_ -notmatch '^\s*#' }
+        $active | Should -Not -Match 'https?://[^\s]*ubuntu\.com/ubuntu'
     }
 
     # The mirror list carries no arm64 packages for these releases, so pointing them at it would 404.

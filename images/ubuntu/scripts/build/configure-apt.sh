@@ -23,9 +23,14 @@ systemctl disable apt-daily-upgrade.service
 # https://github.com/actions/runner-images/issues/14594
 if is_ubuntu22_arm64 || is_ubuntu24_arm64; then
     apt_retries=3
+    apt_retries_delay=true
     apt_timeout=30
 else
     apt_retries=1
+    # With the default back-off between retries, apt 2.8 (24.04) stops issuing requests when the first
+    # mirror of the list is down: apt-get update hangs after the InRelease files instead of using the
+    # next mirror. Without the back-off it fails over in seconds.
+    apt_retries_delay=false
     apt_timeout=15
 fi
 
@@ -35,13 +40,14 @@ fi
 # NN-* file, so ours wins.
 cat <<EOF > /etc/apt/apt.conf.d/zz-retries
 Acquire::Retries "$apt_retries";
+Acquire::Retries::Delay "$apt_retries_delay";
 Acquire::http::Timeout "$apt_timeout";
 Acquire::https::Timeout "$apt_timeout";
 EOF
 
 # Log the effective, post-merge values so canary/CI shows exactly what apt will use.
 echo 'Effective apt acquire configuration'
-apt-config dump Acquire::Retries Acquire::http::Timeout Acquire::https::Timeout
+apt-config dump Acquire::Retries Acquire::Retries::Delay Acquire::http::Timeout Acquire::https::Timeout
 
 # Configure apt to always assume Y
 echo "APT::Get::Assume-Yes \"true\";" > /etc/apt/apt.conf.d/90assumeyes
