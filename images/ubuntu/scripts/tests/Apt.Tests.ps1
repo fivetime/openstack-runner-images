@@ -42,7 +42,8 @@ Describe "Apt acquire configuration" {
     )
 
     It "<setting> is set to <expectedValue>" -TestCases $settingsTestCases {
-        (Get-CommandResult "apt-config dump $setting").Output | Should -BeExactly "$setting `"$expectedValue`";"
+        # dump prints the whole subtree (Acquire::Retries also lists Acquire::Retries::Delay), so look for the line
+        (Get-CommandResult "apt-config dump $setting" -Multiline).Output | Should -Contain "$setting `"$expectedValue`";"
     }
 
     It "APT::Acquire::Retries is not set" {
