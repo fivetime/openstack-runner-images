@@ -248,6 +248,21 @@ build {
     scripts          = ["${path.root}/../scripts/build/install-raas-buildkit.sh"]
   }
 
+  # RaaS: tls-redirect。装上不运行,配置由编排器开机时下发(openstack-raas doc/machine-config.md §7.1)。
+  # 它的仓库是私有的,构建机下载不到,所以由打镜像的人在本机备好 deb 传进去。
+  provisioner "file" {
+    only        = ["openstack.image", "qemu.image"]
+    source      = var.raas_tls_redirect_deb
+    destination = "/tmp/tls-redirect.deb"
+  }
+
+  provisioner "shell" {
+    only             = ["openstack.image", "qemu.image"]
+    environment_vars = ["TLS_REDIRECT_DEB=/tmp/tls-redirect.deb", "TLS_REDIRECT_SHA256=${var.raas_tls_redirect_sha256}", "DEBIAN_FRONTEND=noninteractive"]
+    execute_command  = "sudo sh -c '{{ .Vars }} {{ .Path }}'"
+    scripts          = ["${path.root}/../scripts/build/install-raas-tls-redirect.sh"]
+  }
+
   provisioner "shell" {
     except          = ["openstack.image", "qemu.image"]
     execute_command = "sudo sh -c '{{ .Vars }} {{ .Path }}'"

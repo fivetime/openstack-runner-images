@@ -205,6 +205,18 @@ variable "raas_bkagent_image" {
   type = string
 }
 
+# tls-redirect 的 deb 在本机的路径,**没有默认值**。取法:
+#   gh release download v0.2.1 -R fivetime/tls-redirect -p '*amd64.deb'
+# 换版本时两个值一起改,校验值对不上构建就失败。
+variable "raas_tls_redirect_deb" {
+  type = string
+}
+
+variable "raas_tls_redirect_sha256" {
+  type    = string
+  default = "70535bb8265b7ecea7dba1f7c3dd47ba43d2bbd35df471dfb7096d7abef898ad"
+}
+
 // Cloud provider selection
 variable "cloud_provider" {
   type    = string

@@ -91,8 +91,15 @@ packer build \
   -var 'os_floating_ip_network=<external-network>' \
   -var 'os_volume_size=0' \
   -var 'raas_bkagent_image=harbor.tue.jp/fivetime/raas-bkagent:<version>' \
+  -var 'raas_tls_redirect_deb=<local path of the deb>' \
   .
 ```
+
+`raas_tls_redirect_deb` is a file on the machine that runs packer: the tls-redirect
+repository is private, so the build VM cannot download it. Get it with
+`gh release download v0.2.1 -R fivetime/tls-redirect -p '*amd64.deb'`; its checksum is
+pinned in `raas_tls_redirect_sha256`. The package alone does nothing: the orchestrator
+delivers its configuration at boot.
 
 `raas_bkagent_image` has no default on purpose. openstack-raas CI
 (`.github/workflows/agent-image.yml`) pushes the agent to
